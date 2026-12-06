@@ -30,7 +30,8 @@ internal static class KungfuSkillRefresh
         return count;
     }
 
-    internal static int RefreshHeroSkills(HeroData hero, Func<KungfuSkillLvData, bool> shouldRefresh)
+    internal static int RefreshHeroSkills(HeroData hero, Func<KungfuSkillLvData, bool> shouldRefresh,
+        Action<KungfuSkillLvData>? onRefreshed = null)
     {
         var seen = new HashSet<IntPtr>();
         var refreshed = 0;
@@ -38,6 +39,7 @@ internal static class KungfuSkillRefresh
         {
             if (skill == null || !seen.Add(skill.Pointer) || !shouldRefresh(skill)) return;
             RefreshSkill(skill);
+            onRefreshed?.Invoke(skill);
             refreshed++;
         }
         var learned = hero.kungfuSkills;

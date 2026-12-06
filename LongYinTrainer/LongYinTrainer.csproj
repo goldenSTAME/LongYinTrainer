@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="0Harmony"><HintPath>$(GamePath)\BepInEx\core\0Harmony.dll</HintPath></Reference>
+    <Reference Include="MonoMod.RuntimeDetour"><HintPath>$(GamePath)\BepInEx\core\MonoMod.RuntimeDetour.dll</HintPath></Reference>
     <Reference Include="BepInEx.Core"><HintPath>$(GamePath)\BepInEx\core\BepInEx.Core.dll</HintPath></Reference>
     <Reference Include="BepInEx.Unity.IL2CPP"><HintPath>$(GamePath)\BepInEx\core\BepInEx.Unity.IL2CPP.dll</HintPath></Reference>
     <Reference Include="Il2CppInterop.Common"><HintPath>$(GamePath)\BepInEx\core\Il2CppInterop.Common.dll</HintPath></Reference>

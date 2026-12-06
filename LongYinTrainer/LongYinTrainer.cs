@@ -19,7 +19,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
-[BepInPlugin("codex.longyin.trainer", "LongYin Trainer", "0.4.31.43")]
+[BepInPlugin("codex.longyin.trainer", "LongYin Trainer", "0.4.31.44")]
 public sealed class LongYinTrainerPlugin : BasePlugin
 {
     private sealed class SkillTalentState
@@ -177,8 +177,8 @@ public sealed class LongYinTrainerPlugin : BasePlugin
         Patch(typeof(KungfuSkillLvData), nameof(KungfuSkillLvData.GetSkillIcon), Type.EmptyTypes, null, nameof(KungfuLevelIconPostfix));
         Patch(typeof(TextureController), nameof(TextureController.LoadAtlasSprite), new[] { typeof(string), typeof(string) }, nameof(CustomIconAtlasPrefix), null);
         Patch(typeof(KungfuSkillLvData), nameof(KungfuSkillLvData.CDTimeTotal), Type.EmptyTypes, nameof(CustomKungfuCooldownPrefix), null);
-        Patch(typeof(GameDataController), nameof(GameDataController.GetSkillDataBase), new[] { typeof(int) }, nameof(CustomKungfuDatabaseLookupPrefix), null);
-        Patch(typeof(KungfuSkillLvData), nameof(KungfuSkillLvData.DataBase), Type.EmptyTypes, nameof(CustomKungfuLevelDatabasePrefix), null);
+        BattleSkillLookup.Install(_harmony, Config);
+        BattleTimings.Install(_harmony, Config);
         // SkillIconController.Update stays entirely native. Custom definitions
         // and uploaded images are supplied through database/resource lookups;
         // a per-frame visual overlay repeats work after native skill refreshes.
@@ -293,14 +293,14 @@ public sealed class LongYinTrainerPlugin : BasePlugin
         TrainerBehaviour.ReplaceCustomKungfuIcon(__instance?.skillID ?? int.MinValue, ref __result);
     }
 
-    private static bool CustomKungfuDatabaseLookupPrefix(int skillID, ref KungfuSkillData __result)
+    internal static bool CustomKungfuDatabaseLookupPrefix(int skillID, ref KungfuSkillData __result)
     {
         if (!TrainerBehaviour.TryGetRuntimeCustomKungfuDefinition(skillID, out var definition)) return true;
         __result = definition!;
         return false;
     }
 
-    private static bool CustomKungfuLevelDatabasePrefix(KungfuSkillLvData __instance, ref KungfuSkillData __result)
+    internal static bool CustomKungfuLevelDatabasePrefix(KungfuSkillLvData __instance, ref KungfuSkillData __result)
     {
         if (__instance == null || !TrainerBehaviour.TryGetRuntimeCustomKungfuDefinition(__instance.skillID, out var definition)) return true;
         __result = definition!;
@@ -1036,6 +1036,10 @@ public static partial class TrainerBehaviour
     private static readonly Dictionary<int, int> CustomKungfuBaseDonors = new();
     private static readonly Dictionary<string, Texture2D?> CustomKungfuIconTextures = new(StringComparer.OrdinalIgnoreCase);
     private static readonly Dictionary<string, Sprite?> CustomKungfuIconSprites = new(StringComparer.OrdinalIgnoreCase);
+    // Unity's UnloadUnusedAssets cannot see CoreCLR dictionary references.
+    // Keep at most eight finished HUD icons (each <= 512x512) across scene
+    // loads so the first turn doesn't redo file I/O, decoding and cropping.
+    private static readonly Queue<Sprite> ResidentKungfuIcons = new();
     private static readonly Dictionary<IntPtr, GameObject> BigMapEventOverlays = new();
 
     private static float _nextBigMapEventRefreshAt;
@@ -1850,7 +1854,8 @@ public static partial class TrainerBehaviour
         sprite = null;
         if (key == null) return false;
         const string prefix = "LongYinTrainer.Uploaded.";
-        if (!UploadedIconKeys.TryGetValue(key, out var found) && key.StartsWith(prefix, StringComparison.Ordinal)) {
+        if ((!UploadedIconKeys.TryGetValue(key, out var found) || found == null || found.texture == null)
+            && key.StartsWith(prefix, StringComparison.Ordinal)) {
             var file = key.Substring(prefix.Length);
             // Persist the native iconName key; reload only normalized files in the mod icon directory.
             if (file != NormalizeCustomKungfuIconFile(file)) return false;
@@ -1991,7 +1996,7 @@ public static partial class TrainerBehaviour
             var pixels = texture.GetPixels((texture.width - side) / 2, (texture.height - side) / 2, side, side);
             for (var y = 0; y < side; y++) for (var x = 0; x < side; x++) {
                 var dx = x + .5f - side / 2f; var dy = y + .5f - side / 2f;
-                var alpha = Mathf.Clamp01(side / 2f - Mathf.Sqrt(dx * dx + dy * dy));
+                var alpha = Math.Clamp(side / 2f - MathF.Sqrt(dx * dx + dy * dy), 0f, 1f);
                 var color = pixels[y * side + x]; color.a *= alpha; pixels[y * side + x] = color;
             }
             var cropped = new Texture2D(side, side, TextureFormat.RGBA32, false);
@@ -2002,6 +2007,18 @@ public static partial class TrainerBehaviour
             if (sprite == null) throw new InvalidOperationException("Unity Sprite.Create 返回空对象");
             sprite.name = "LongYinTrainerCustomKungfuSprite_" + Path.GetFileNameWithoutExtension(file);
             UnityEngine.Object.DontDestroyOnLoad(sprite);
+            if (ResidentKungfuIcons.Count >= 8)
+            {
+                var oldest = ResidentKungfuIcons.Dequeue();
+                if (oldest != null)
+                {
+                    oldest.hideFlags &= ~HideFlags.DontUnloadUnusedAsset;
+                    if (oldest.texture != null) oldest.texture.hideFlags &= ~HideFlags.DontUnloadUnusedAsset;
+                }
+            }
+            sprite.hideFlags |= HideFlags.DontUnloadUnusedAsset;
+            cropped.hideFlags |= HideFlags.DontUnloadUnusedAsset;
+            ResidentKungfuIcons.Enqueue(sprite);
             CustomKungfuIconSprites[file] = sprite;
             return sprite;
         }

@@ -83,12 +83,14 @@ static class Program
         Check(original.EquipResets == 2, "loading another save invalidates refresh marks");
         var failing = Skill(0);
         failing.ThrowReset = true;
-        var failingHero = new HeroData { internalSkill = failing };
+        var successful = Skill(0);
+        var failingHero = new HeroData { kungfuSkills = new() { successful }, internalSkill = failing };
         TrainerBehaviour.RefreshEditedKungfuHeroCaches(failingHero);
         failing.ThrowReset = false;
         TrainerBehaviour.RefreshEditedKungfuHeroCaches(failingHero);
         Check(failing.EquipResets == 1 && LongYinTrainerPlugin.Logger.Warnings == 1,
             "failed cache reset is reported and retried, not marked successful");
+        Check(successful.EquipResets == 1, "a later failure does not repeat a completed skill refresh");
 
         var definitions = GameDataController.Instance!.kungfuSkillDataBase;
         definitions[0] = new KungfuSkillData { skillID = 0, type = 0, name = "Original" };

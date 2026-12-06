@@ -16,28 +16,14 @@ public static partial class TrainerBehaviour
         try
         {
             KungfuSkillRefresh.RefreshHeroSkills(hero, skill =>
-                !RefreshedEditedKungfuInstances.Contains(skill.Pointer) && FindSavedCustomKungfu(skill.skillID) != null);
-            foreach (var skill in EditedKungfuInstances(hero)) RefreshedEditedKungfuInstances.Add(skill.Pointer);
+                !RefreshedEditedKungfuInstances.Contains(skill.Pointer) && FindSavedCustomKungfu(skill.skillID) != null,
+                skill => RefreshedEditedKungfuInstances.Add(skill.Pointer));
         }
         catch (Exception ex)
         {
             _customStatus = "功法缓存刷新失败：" + ex.Message;
             LongYinTrainerPlugin.Logger.LogWarning($"Edited kungfu cache refresh failed for hero {hero.heroID}: {ex}");
         }
-    }
-
-    private static IEnumerable<KungfuSkillLvData> EditedKungfuInstances(HeroData hero)
-    {
-        var skills = hero.kungfuSkills;
-        if (skills != null)
-            for (var i = 0; i < skills.Count; i++)
-                if (skills[i] != null && FindSavedCustomKungfu(skills[i].skillID) != null) yield return skills[i];
-        foreach (var skill in new[] { hero.internalSkill, hero.dodgeSkill, hero.uniqueSkill, hero.GetNowActiveSkill() })
-            if (skill != null && FindSavedCustomKungfu(skill.skillID) != null) yield return skill;
-        var attacks = hero.attackSkills;
-        if (attacks != null)
-            for (var i = 0; i < attacks.Count; i++)
-                if (attacks[i] != null && FindSavedCustomKungfu(attacks[i].skillID) != null) yield return attacks[i];
     }
 
     public static void ResetOriginalKungfuSources()
