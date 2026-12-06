@@ -25,7 +25,8 @@ public static partial class TrainerBehaviour
         if (_characterEditor <= 3) BuildCharacterStats(hero, _characterEditor);
         else if (_characterEditor == 4) BuildCharacterFace(hero);
         else if (_characterEditor == 5) BuildCharacterPreferences(hero);
-        else BuildLearnedSkills(hero);
+        else if (_characterEditor == 6) BuildLearnedSkills(hero);
+        else BuildTalentEditor(hero);
         return true;
     }
 

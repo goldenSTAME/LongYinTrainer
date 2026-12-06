@@ -19,7 +19,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
-[BepInPlugin("codex.longyin.trainer", "LongYin Trainer", "0.4.31.44")]
+[BepInPlugin("codex.longyin.trainer", "LongYin Trainer", "0.4.31.45")]
 public sealed class LongYinTrainerPlugin : BasePlugin
 {
     private sealed class SkillTalentState
@@ -179,6 +179,7 @@ public sealed class LongYinTrainerPlugin : BasePlugin
         Patch(typeof(KungfuSkillLvData), nameof(KungfuSkillLvData.CDTimeTotal), Type.EmptyTypes, nameof(CustomKungfuCooldownPrefix), null);
         BattleSkillLookup.Install(_harmony, Config);
         BattleTimings.Install(_harmony, Config);
+        TeachingLimits.Install(_harmony, Config);
         // SkillIconController.Update stays entirely native. Custom definitions
         // and uploaded images are supplied through database/resource lookups;
         // a per-frame visual overlay repeats work after native skill refreshes.
@@ -5618,7 +5619,7 @@ public static partial class TrainerBehaviour
         AddButton(p, "已学武学", new Vector2(0, 580), new Vector2(135, 38), () => OpenCharacterEditor(hero, 6));
         AddButton(p, "外观代码", new Vector2(143, 580), new Vector2(120, 38), () => OpenCharacterEditor(hero, 4));
         AddButton(p, "专长与喜好", new Vector2(271, 580), new Vector2(134, 38), () => OpenCharacterEditor(hero, 5));
-        AddText(p, "天赋槽位上限", new Vector2(520, 440), new Vector2(150, 34));
+        AddText(p, "主角天赋槽位", new Vector2(520, 440), new Vector2(150, 34));
         var talentSlots = AddInput(p, LongYinTrainerPlugin.PlayerTalentSlotLimit.Value.ToString(CultureInfo.InvariantCulture), new Vector2(675, 440), new Vector2(100, 34));
         AddButton(p, "应用槽位", new Vector2(785, 440), new Vector2(150, 34), () =>
         {
@@ -5629,8 +5630,8 @@ public static partial class TrainerBehaviour
             }
             catch (Exception ex) { _status = "设置天赋槽位失败：" + ex.Message; }
         });
-        AddText(p, "范围 1–100。这里只提高主角的数据上限；原版天赋区域会使用已有滚动条继续显示，不修改 NPC。", new Vector2(520, 485), new Vector2(500, 70), 15);
-        AddText(p, "NPC 操作：先在左侧原版界面打开目标角色详情，再点击上面的“选择当前查看角色”；也可输入姓名或数字 ID。应用前请核对本页顶部姓名和 ID。", new Vector2(520, 555), new Vector2(510, 72), 15);
+        AddText(p, "槽位设置只对主角生效。要编辑 NPC，可按姓名或 ID 选择，也可在角色详情中点“选择当前查看角色”。", new Vector2(520, 485), new Vector2(510, 74), 16);
+        AddButton(p, "管理当前角色天赋", new Vector2(520, 580), new Vector2(415, 38), () => OpenCharacterEditor(hero, 7));
     }
 
     private static void SelectCurrentViewedHero()
@@ -7115,9 +7116,23 @@ public static partial class TrainerBehaviour
             catch (Exception ex) { _status = "扩展设置应用失败：" + ex.Message; }
         });
 
-        AddText(p,
-            "说明：全地图视野使用原生发现机制，已发现状态可能写入存档；关闭后不撤销发现。交互距离不变。战斗倍速是在游戏内点击倍速按钮后追加倍率；冲刺冷却低于 1 会缩短冷却。所有新功能默认关闭或 1 倍。",
-            new Vector2(0, 475), new Vector2(1025, 68), 15);
+        AddNativeToggle(p, "传授／指点不限次数", 0, 468,
+            () => TeachingLimits.Available && TeachingLimits.Enabled.Value,
+            value =>
+            {
+                if (!TeachingLimits.Available)
+                {
+                    _status = "当前游戏的传授或指点接口不兼容，未启用。";
+                    return;
+                }
+                TeachingLimits.Enabled.Value = value;
+                _status = TeachingLimits.Enabled.Value
+                    ? "已开启。重新打开传授或指点菜单即可重复使用。"
+                    : "已关闭。重新打开互动菜单后，按原版剩余次数执行。";
+            });
+        AddText(p, "开启后，主角传授或指点他人不扣次数。连续指点每批最多 3 天，其他条件和消耗照常。", new Vector2(540, 455), new Vector2(490, 74), 16);
+        AddText(p, "全地图视野可能将已发现状态写入存档，关闭后不撤销。战斗倍速在点击游戏内倍速按钮后生效。冲刺冷却低于 1 会缩短冷却。",
+            new Vector2(0, 544), new Vector2(1025, 66), 15);
     }
 
     public static void NotifyBreakThroughStarted(KungfuSkillLvData skill)

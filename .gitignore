@@ -25,6 +25,12 @@ dist/
 !CombatRegression/
 !CombatRegression/*.cs
 !CombatRegression/*.csproj
+!TalentRegression/
+!TalentRegression/*.cs
+!TalentRegression/*.csproj
+!TeachingRegression/
+!TeachingRegression/*.cs
+!TeachingRegression/*.csproj
 !CityRegression/
 !CityRegression/*.cs
 !CityRegression/*.csproj

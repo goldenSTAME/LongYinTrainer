@@ -1,14 +1,14 @@
 # 龙胤立志传 修改器
 
-**新手推荐：[一键安装 EXE（0.4.31.43）](https://github.com/goldenSTAME/LongYinTrainer/releases/download/v0.4.31.43/LongYinTrainer-Setup-0.4.31.43.exe)**：退出游戏，把 EXE 放到游戏根目录双击，即可安装 BepInEx + Mod。安装器内置约 33 MB 的官方加载器，安装阶段无需下载；首次启动生成接口仍可能联网。已有加载器会检查完整性。详见 [一键安装说明](docs/ONE-CLICK.md)。
+**首次安装**　下载 [一键安装 EXE（0.4.31.45）](https://github.com/goldenSTAME/LongYinTrainer/releases/download/v0.4.31.45/LongYinTrainer-Setup-0.4.31.45.exe) · [EXE 校验文件](https://github.com/goldenSTAME/LongYinTrainer/releases/download/v0.4.31.45/LongYinTrainer-Setup-0.4.31.45.exe.sha256)。退出游戏，把 EXE 放到游戏根目录运行。安装器内置 BepInEx 和插件。首次启动生成接口时仍可能联网。详见[一键安装说明](docs/ONE-CLICK.md)。
 
-**下载：[0.4.31.43 安装包](https://github.com/goldenSTAME/LongYinTrainer/releases/download/v0.4.31.43/LongYinTrainer-0.4.31.43.zip) · [SHA256 校验](https://github.com/goldenSTAME/LongYinTrainer/releases/download/v0.4.31.43/LongYinTrainer-0.4.31.43.zip.sha256)**
+**更新插件**　已有 BepInEx 可下载 [0.4.31.45 插件 ZIP](https://github.com/goldenSTAME/LongYinTrainer/releases/download/v0.4.31.45/LongYinTrainer-0.4.31.45.zip) · [ZIP 校验文件](https://github.com/goldenSTAME/LongYinTrainer/releases/download/v0.4.31.45/LongYinTrainer-0.4.31.45.zip.sha256)。
 
 > **体验提醒：这是较为暴力的修改器，会明显破坏游戏数值平衡，降低战斗难度，改变养成和探索节奏，影响原本的游戏体验。建议先体验原版，使用前备份存档，并按需开启功能。展示截图为修改后的效果，不代表原版或默认开启效果。**
 
 **界面与文档语言：简体中文（zh-CN）｜开发语言：C#｜平台：Windows x64**
 
-《龙胤立志传》的 BepInEx IL2CPP 修改器，源码版本 **0.4.31.44（本地战斗优化试用版）**。上方下载链接仍指向 0.4.31.43。战斗计时和兼容选项见[使用说明](docs/USAGE.md)。游戏内面板名为 **江湖札记**，插件文件为 `LongYinTrainer.dll`。
+《龙胤立志传》的 BepInEx IL2CPP 修改器，源码版本 **0.4.31.45**。游戏内面板名为 **江湖札记**，插件文件为 `LongYinTrainer.dll`。
 
 **进入存档后按 H 打开 / 收起面板。H 只控制面板显示，各功能需要单独开启或应用；收起面板不会关闭已开启的功能。**
 
@@ -16,6 +16,12 @@
 - [使用说明：快捷键、物品、资源锁定与突破自选](docs/USAGE.md)
 - [开发者：编译、打包与发布教程](docs/BUILD.md)
 - [手动移除／恢复功法与误删恢复](docs/KUNGFU-REMOVAL.md)
+
+## 0.4.31.45 天赋管理与传授／指点
+
+- 在“角色数值”选择主角或 NPC，点击“管理当前角色天赋”，可查看效果并确认新增或移除永久天赋。
+- 在“更多功能”开启“传授／指点不限次数”，主角可重复教导他人。开关默认关闭。
+- 保留 0.4.31.44 的战斗优化。使用方法、影响范围和战斗计时选项见[使用说明](docs/USAGE.md)。
 
 ## 0.4.31.43 已学武学与自创功法管理（2026-11-22）
 
@@ -67,7 +73,7 @@
 ## 快速开始
 
 1. 首次使用先安装 **BepInEx 6 Unity IL2CPP Windows x64**，本机验证版本 `6.0.0-be.785`，下载步骤见安装教程。
-2. 下载 Release 附件 `LongYinTrainer-0.4.30.5.zip`，将其中的 `BepInEx` 文件夹合并到游戏根目录，与 `LongYinLiZhiZhuan.exe` 同级。GitHub 的 **Source code** 压缩包是源码，不是安装包。
+2. 下载 Release 附件 `LongYinTrainer-0.4.31.45.zip`，将其中的 `BepInEx` 文件夹合并到游戏根目录，与 `LongYinLiZhiZhuan.exe` 同级。GitHub 自动生成的 **Source code** 压缩包只含源码。
 3. 启动游戏并读取存档，点击游戏窗口，按 **H** 打开“江湖札记”。
 4. 选择上方页签，开关类点击启用，数值类填写后点击对应的“应用”按钮。
 5. 查看底部状态提示确认结果，再按 **H** 收起面板继续游戏。

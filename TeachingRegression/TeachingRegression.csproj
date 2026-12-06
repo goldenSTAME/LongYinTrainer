@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GamePath Condition="'$(GamePath)' == ''">$(LONGYIN_GAME_PATH)</GamePath>
+    <GamePath Condition="'$(GamePath)' == ''">$(MSBuildThisFileDirectory)..\..</GamePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../LongYinTrainer/TeachingLimits.cs" Link="TeachingLimits.cs" />
+    <Reference Include="0Harmony" HintPath="$(GamePath)/BepInEx/core/0Harmony.dll" />
+    <Reference Include="MonoMod.RuntimeDetour" HintPath="$(GamePath)/BepInEx/core/MonoMod.RuntimeDetour.dll" />
+  </ItemGroup>
+</Project>
